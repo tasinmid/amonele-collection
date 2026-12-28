@@ -1,0 +1,345 @@
+/* =========================================================
+   Amonèlè Collection — draft storefront
+   Product catalogue lives here so Stripe price IDs can be
+   added later (fill `stripePriceId` on each variant).
+   ========================================================= */
+
+document.body.classList.add("is-loading");
+const CURRENCY = "AED";
+
+const PRODUCTS = {
+  dukhon: {
+    name: "Dukhon", category: "Burnables", price: 210,
+    variants: {
+      fumee: { label: "Fumée", img: "img/dukhon-fumee.jpg", notes: "Smoked oud · charred vanilla · cedar ash", stripePriceId: null },
+      anejo: { label: "Añejo", img: "img/dukhon-anejo.jpg", notes: "Aged amber · dark honey · sandalwood", stripePriceId: null },
+    },
+  },
+  incense: {
+    name: "Oud Incense Sticks", category: "Burnables", price: 110,
+    variants: { oud: { label: "Oud", img: "img/incense.jpg", stripePriceId: null } },
+  },
+  mist: {
+    name: "Home Fragrance Mist", category: "Sprays", price: 119,
+    variants: {
+      "mist-1": { label: "Mist I", img: "img/mist.jpg", stripePriceId: null },
+      "mist-2": { label: "Mist II", img: "img/mist.jpg", stripePriceId: null },
+    },
+  },
+  tray: {
+    name: "Catch-All Tray", category: "Porcelain", price: 290, contain: true,
+    variants: {
+      deco:      { label: "Deco Noir",  img: "img/tray-deco.jpg",      sub: "Black line on white",   stripePriceId: null },
+      harlequin: { label: "Harlequin",  img: "img/tray-harlequin.jpg", sub: "Cocoa & gold diamond",  stripePriceId: null },
+      arabesque: { label: "Arabesque",  img: "img/tray-arabesque.jpg", sub: "Floral, hand-gilded",   stripePriceId: null },
+      soleil:    { label: "Soleil",     img: "img/tray-soleil.jpg",    sub: "Taupe sunburst",        stripePriceId: null },
+    },
+  },
+  attachment: {
+    name: "Attachment", category: "Objects", price: 129, contain: true,
+    variants: {
+      gold:   { label: "Gold",   img: "img/attach-gold.jpg",   stripePriceId: null },
+      onyx:   { label: "Onyx",   img: "img/attach-onyx.jpg",   stripePriceId: null },
+      silver: { label: "Silver", img: "img/attach-silver.jpg", stripePriceId: null },
+    },
+  },
+};
+
+const fmt = (n) => `${CURRENCY} ${n.toLocaleString("en-US")}`;
+const $ = (s, c = document) => c.querySelector(s);
+const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Smooth scroll (Lenis, optional) ---------- */
+let lenis = null;
+if (window.Lenis && !reduced) {
+  lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+  const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf);
+  lenis.stop();
+}
+
+function scrollToTarget(target) {
+  const el = typeof target === "string" ? $(target) : target;
+  if (!el) return;
+  if (lenis) lenis.scrollTo(el, { offset: 0, duration: 1.6 });
+  else el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+}
+$$("[data-scroll]").forEach((a) =>
+  a.addEventListener("click", (e) => {
+    const href = a.getAttribute("href");
+    if (!href || !href.startsWith("#")) return;
+    e.preventDefault();
+    scrollToTarget(href === "#top" ? document.body : href);
+  })
+);
+
+/* ---------- Preloader ---------- */
+$$("[data-split-letters]").forEach((el) => {
+  el.innerHTML = [...el.textContent].map((c, i) => `<span class="ch" style="--i:${i}">${c}</span>`).join("");
+});
+window.addEventListener("load", () => {
+  const delay = reduced ? 0 : 1900;
+  setTimeout(() => {
+    $(".loader").classList.add("is-done");
+    document.body.classList.remove("is-loading");
+    document.body.classList.add("is-ready");
+    lenis && lenis.start();
+    setTimeout(() => $(".loader")?.remove(), 1200);
+  }, delay);
+});
+
+/* ---------- Reveal on scroll ---------- */
+// Clip-revealed elements are fully clipped at start, which IntersectionObserver
+// treats as invisible — so we observe their parent and reveal the child.
+const proxyMap = new Map();
+const io = new IntersectionObserver(
+  (entries) => entries.forEach((en) => {
+    if (!en.isIntersecting) return;
+    (proxyMap.get(en.target) || [en.target]).forEach((el) => el.classList.add("in"));
+    io.unobserve(en.target);
+  }),
+  { rootMargin: "0px 0px -12% 0px", threshold: 0.08 }
+);
+// Hero items wait for the loader, everything else reveals on scroll
+function armReveals() {
+  $$("[data-reveal]").forEach((el) => {
+    if (el.dataset.reveal !== "clip") return io.observe(el);
+    const p = el.parentElement;
+    if (!proxyMap.has(p)) { proxyMap.set(p, []); io.observe(p); }
+    proxyMap.get(p).push(el);
+  });
+}
+if (document.readyState === "complete") setTimeout(armReveals, reduced ? 0 : 1900);
+else window.addEventListener("load", () => setTimeout(armReveals, reduced ? 0 : 1900));
+
+/* ---------- Scrubbed words (statement) ---------- */
+const scrub = $("[data-scrub-words]");
+let words = [];
+if (scrub) {
+  scrub.innerHTML = scrub.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" ");
+  words = $$(".w", scrub);
+}
+
+/* ---------- Header hide/show ---------- */
+const header = $("#header");
+let lastY = 0;
+
+/* ---------- Trays: horizontal pinned scroll ---------- */
+const traysSection = $("#trays");
+const traysTrack = $("#traysTrack");
+const traysBar = $("#traysBar");
+traysTrack.innerHTML = Object.entries(PRODUCTS.tray.variants).map(([key, v]) => `
+  <article class="tray">
+    <div class="tray__img"><img src="${v.img}" alt="${v.label} catch-all tray" loading="lazy"></div>
+    <div class="tray__meta">
+      <div><h3>${v.label}</h3><small>${v.sub}</small><small class="tray__price">${fmt(PRODUCTS.tray.price)}</small></div>
+      <button class="tray__add" data-add="tray" data-variant="${key}">Add to bag</button>
+    </div>
+  </article>`).join("");
+
+let traysDist = 0;
+const isDesktopTrays = () => window.matchMedia("(min-width: 861px)").matches;
+function sizeTrays() {
+  if (!isDesktopTrays()) { traysSection.style.height = ""; traysTrack.style.transform = ""; return; }
+  const pin = $(".trays__pin");
+  const visible = pin.clientWidth - traysTrack.offsetLeft;
+  traysDist = Math.max(0, traysTrack.scrollWidth - visible);
+  traysSection.style.height = `${window.innerHeight + traysDist}px`;
+}
+
+/* ---------- Parallax ---------- */
+const parallaxEls = $$("[data-parallax]");
+
+/* ---------- Main scroll loop ---------- */
+function onScroll() {
+  const y = window.scrollY;
+  const vh = window.innerHeight;
+
+  // header
+  header.classList.toggle("is-solid", y > vh * 0.6);
+  header.classList.toggle("is-hidden", y > lastY && y > vh && !document.body.classList.contains("cart-open"));
+  lastY = y;
+
+  if (reduced) return;
+
+  // parallax
+  parallaxEls.forEach((el) => {
+    const r = el.parentElement.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > vh) return;
+    const speed = parseFloat(el.dataset.parallax);
+    const off = (r.top + r.height / 2 - vh / 2) * speed;
+    el.style.transform = `translate3d(0, ${off}px, 0)`;
+  });
+
+  // statement words
+  if (words.length) {
+    const r = scrub.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
+    const lit = Math.floor(p * words.length);
+    words.forEach((w, i) => (w.style.opacity = i < lit ? 1 : 0.14));
+  }
+
+  // trays
+  if (isDesktopTrays() && traysDist > 0) {
+    const r = traysSection.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, -r.top / traysDist));
+    traysTrack.style.transform = `translate3d(${-p * traysDist}px,0,0)`;
+    traysBar.style.transform = `scaleX(${p})`;
+  }
+}
+if (lenis) lenis.on("scroll", onScroll);
+else window.addEventListener("scroll", onScroll, { passive: true });
+window.addEventListener("resize", () => { sizeTrays(); onScroll(); });
+window.addEventListener("load", () => { sizeTrays(); onScroll(); });
+sizeTrays();
+if (reduced) $$(".w").forEach((w) => (w.style.opacity = 1));
+
+/* ---------- Dukhon switch ---------- */
+let dukhonVariant = "fumee";
+$$("[data-dukhon]").forEach((btn, i) =>
+  btn.addEventListener("click", () => {
+    dukhonVariant = btn.dataset.dukhon;
+    $(".switch").dataset.pos = i;
+    $$("[data-dukhon]").forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-selected", b === btn); });
+    $$("[data-dukhon-img]").forEach((img) => img.classList.toggle("is-active", img.dataset.dukhonImg === dukhonVariant));
+    const notes = $("#dukhonNotes");
+    notes.style.opacity = 0;
+    setTimeout(() => { notes.textContent = PRODUCTS.dukhon.variants[dukhonVariant].notes; notes.style.opacity = 1; }, 250);
+  })
+);
+$("#dukhonAdd").addEventListener("click", (e) => addToCart("dukhon", dukhonVariant, e.currentTarget));
+
+/* ---------- Attachment finishes ---------- */
+let attachVariant = "gold";
+$$("[data-attach]").forEach((btn) =>
+  btn.addEventListener("click", () => {
+    const next = btn.dataset.attach;
+    if (next === attachVariant) return;
+    $$("[data-attach]").forEach((b) => b.classList.toggle("is-active", b === btn));
+    const prev = $(`[data-attach-img="${attachVariant}"]`);
+    prev.classList.remove("is-active"); prev.classList.add("is-leaving");
+    setTimeout(() => prev.classList.remove("is-leaving"), 900);
+    $(`[data-attach-img="${next}"]`).classList.add("is-active");
+    attachVariant = next;
+  })
+);
+$("#attachAdd").addEventListener("click", (e) => addToCart("attachment", attachVariant, e.currentTarget));
+
+/* ---------- Mist chips ---------- */
+let mistVariant = "mist-1";
+$$("[data-mist]").forEach((c) =>
+  c.addEventListener("click", () => {
+    mistVariant = c.dataset.mist;
+    $$("[data-mist]").forEach((x) => x.classList.toggle("is-active", x === c));
+  })
+);
+$("#mistAdd").addEventListener("click", (e) => addToCart("mist", mistVariant, e.currentTarget));
+
+/* generic add buttons (incense, trays) */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-add]");
+  if (!b) return;
+  const id = b.dataset.add;
+  const variant = b.dataset.variant || Object.keys(PRODUCTS[id].variants)[0];
+  addToCart(id, variant, b);
+});
+
+/* =========================================================
+   Cart (mock — persisted per browser)
+   ========================================================= */
+const CART_KEY = "amonele-cart-v1";
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { cart = []; }
+const save = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} };
+
+function addToCart(id, variant, btn) {
+  const line = cart.find((l) => l.id === id && l.variant === variant);
+  if (line) line.qty += 1; else cart.push({ id, variant, qty: 1 });
+  save(); renderCart();
+  const count = $("#cartCount");
+  count.classList.add("bump"); setTimeout(() => count.classList.remove("bump"), 400);
+  if (btn) { btn.classList.add("is-added"); setTimeout(() => btn.classList.remove("is-added"), 1400); }
+  const p = PRODUCTS[id];
+  toast(`${p.name} — ${p.variants[variant].label} added`);
+}
+
+function renderCart() {
+  const box = $("#cartItems");
+  const qty = cart.reduce((s, l) => s + l.qty, 0);
+  const total = cart.reduce((s, l) => s + l.qty * PRODUCTS[l.id].price, 0);
+  $("#cartCount").textContent = qty;
+  $("#cartTotal").textContent = fmt(total);
+  $("#checkoutBtn").disabled = !qty;
+  if (!cart.length) { box.innerHTML = `<p class="drawer__empty">Your bag is empty.</p>`; return; }
+  box.innerHTML = cart.map((l, i) => {
+    const p = PRODUCTS[l.id], v = p.variants[l.variant];
+    const showVariant = Object.keys(p.variants).length > 1;
+    return `
+      <div class="line-item">
+        <div class="line-item__img ${p.contain ? "contain" : ""}"><img src="${v.img}" alt=""></div>
+        <div>
+          <h4>${p.name}</h4>
+          <small>${showVariant ? v.label + " · " : ""}${p.category}</small>
+          <div class="qty">
+            <button data-qty="-1" data-i="${i}" aria-label="Decrease">−</button>
+            <span>${l.qty}</span>
+            <button data-qty="1" data-i="${i}" aria-label="Increase">+</button>
+          </div>
+        </div>
+        <div class="line-item__right">
+          <span>${fmt(p.price * l.qty)}</span>
+          <button data-remove="${i}">Remove</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+$("#cartItems").addEventListener("click", (e) => {
+  const q = e.target.closest("[data-qty]");
+  const r = e.target.closest("[data-remove]");
+  if (q) {
+    const l = cart[+q.dataset.i];
+    l.qty += +q.dataset.qty;
+    if (l.qty <= 0) cart.splice(+q.dataset.i, 1);
+  } else if (r) cart.splice(+r.dataset.remove, 1);
+  else return;
+  save(); renderCart();
+});
+
+function openCart() {
+  document.body.classList.add("cart-open");
+  $("#drawer").setAttribute("aria-hidden", "false");
+  lenis && lenis.stop();
+}
+function closeCart() {
+  document.body.classList.remove("cart-open");
+  $("#drawer").setAttribute("aria-hidden", "true");
+  lenis && lenis.start();
+}
+$("#cartOpen").addEventListener("click", openCart);
+$("#cartClose").addEventListener("click", closeCart);
+$("#scrim").addEventListener("click", closeCart);
+document.addEventListener("keydown", (e) => e.key === "Escape" && closeCart());
+
+/* Checkout — Stripe goes here later.
+   Build line items from `cart` → [{ price: variant.stripePriceId, quantity }]
+   and redirect to a Stripe Checkout Session created on your server. */
+$("#checkoutBtn").addEventListener("click", () => {
+  toast("Draft mode — Stripe checkout will be connected next");
+});
+
+$("#newsForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  e.target.reset();
+  toast("Thank you — you're on the list (demo)");
+});
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+renderCart();
