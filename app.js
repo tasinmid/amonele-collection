@@ -117,12 +117,56 @@ $$("[data-scroll]").forEach((a) =>
 $$("[data-split-letters]").forEach((el) => {
   el.innerHTML = [...el.textContent].map((c, i) => `<span class="ch" style="--i:${i}">${c}</span>`).join("");
 });
+/* ---------- Word splitting for text effects ----------
+   Wraps every word in a mask so it can rise into place. Keeps inline
+   elements such as <em> so their styling survives. */
+function splitWords(el) {
+  let i = 0;
+  const walk = (node) => {
+    [...node.childNodes].forEach((ch) => {
+      if (ch.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        ch.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.append(" "); return; }
+          const wd = document.createElement("span");
+          wd.className = "wd";
+          const inner = document.createElement("span");
+          inner.style.setProperty("--i", i++);
+          inner.textContent = part;
+          wd.append(inner);
+          frag.append(wd);
+        });
+        ch.replaceWith(frag);
+      } else if (ch.nodeType === 1) walk(ch);
+    });
+  };
+  walk(el);
+}
+$$('[data-split], [data-reveal="split"]').forEach(splitWords);
+
+// Hero wordmark letters (each letter moves on its own while scrolling)
+$$("[data-hero-letters]").forEach((el) => {
+  const letters = [...el.textContent];
+  el.textContent = "";
+  letters.forEach((c, i) => {
+    const hl = document.createElement("span");
+    hl.className = "hl";
+    const inner = document.createElement("span");
+    inner.style.setProperty("--i", i);
+    inner.textContent = c;
+    hl.append(inner);
+    el.append(hl);
+  });
+});
+
 window.addEventListener("load", () => {
   const delay = reduced ? 0 : 1900;
   setTimeout(() => {
     $(".loader").classList.add("is-done");
     document.body.classList.remove("is-loading");
     document.body.classList.add("is-ready");
+    setTimeout(() => $(".hero__title")?.classList.add("in"), reduced ? 0 : 500);
     lenis && lenis.start();
     setTimeout(() => $(".loader")?.remove(), 1200);
   }, delay);
@@ -190,6 +234,65 @@ function sizeTrays() {
 /* ---------- Parallax ---------- */
 const parallaxEls = $$("[data-parallax]");
 
+/* ---------- Hero sequence ---------- */
+const hero = $("#hero");
+const heroPin = $(".hero__pin");
+const heroBack = $$(".hero__word--back .hl");
+const heroFront = $(".hero__word--front");
+const heroStorySplits = $$(".hero__story [data-split]");
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+let storyOn = false;
+function updateHero(vh) {
+  const r = hero.getBoundingClientRect();
+  if (r.bottom < 0) return;
+  const p = clamp01(-r.top / (r.height - vh));
+  const e = easeInOut(clamp01(p / 0.6));          // photo opens over the first 60%
+  heroPin.style.setProperty("--e", e.toFixed(4));
+  heroPin.style.setProperty("--p", p.toFixed(4));
+  heroPin.classList.toggle("is-open", e > 0.25);
+
+  // Back wordmark: letters fly apart, alternating up and down
+  const c = (heroBack.length - 1) / 2;
+  heroBack.forEach((l, i) => {
+    const d = i - c;
+    const dy = (i % 2 ? 1 : -1) * e * 16;
+    l.style.transform = "translate3d(" + (d * e * 24) + "vw," + dy + "vh,0) rotate(" + (d * e * 7) + "deg)";
+    l.style.opacity = (1 - e * 1.15).toFixed(3);
+  });
+  // Front outline: rushes toward the viewer
+  heroFront.style.transform = "translateY(-50%) scale(" + (1 + e * 1.8) + ")";
+  heroFront.style.opacity = (1 - e * 1.4).toFixed(3);
+
+  // Product story appears once the photo is full screen
+  const on = p > 0.64;
+  if (on !== storyOn) {
+    storyOn = on;
+    heroPin.classList.toggle("is-story", on);
+    heroStorySplits.forEach((el) => el.classList.toggle("in", on));
+  }
+}
+
+/* ---------- Manifesto: lines fill as you scroll ---------- */
+const fillLines = $$("[data-fill]");
+function updateManifesto(vh) {
+  fillLines.forEach((line, idx) => {
+    const r = line.getBoundingClientRect();
+    if (r.bottom < -vh * 0.2 || r.top > vh * 1.2) return;
+    const p = clamp01((vh * 0.92 - r.top) / (vh * 0.55));
+    line.style.setProperty("--fill", (p * 100).toFixed(2) + "%");
+    const em = line.querySelector("em");
+    if (em) {
+      const fillPx = p * line.offsetWidth;
+      const ep = clamp01((fillPx - em.offsetLeft) / em.offsetWidth);
+      em.style.setProperty("--fill-em", (ep * 100).toFixed(2) + "%");
+    }
+    const dir = idx % 2 ? -1 : 1;
+    const drift = clamp01((vh - r.top) / (vh + r.height));
+    line.style.setProperty("--shift", ((0.5 - drift) * 10 * dir).toFixed(2) + "vw");
+  });
+}
+
 /* ---------- Main scroll loop ---------- */
 function onScroll() {
   const y = window.scrollY;
@@ -201,6 +304,9 @@ function onScroll() {
   lastY = y;
 
   if (reduced) return;
+
+  updateHero(vh);
+  updateManifesto(vh);
 
   // parallax
   parallaxEls.forEach((el) => {
@@ -232,7 +338,10 @@ else window.addEventListener("scroll", onScroll, { passive: true });
 window.addEventListener("resize", () => { sizeTrays(); onScroll(); });
 window.addEventListener("load", () => { sizeTrays(); onScroll(); });
 sizeTrays();
-if (reduced) $$(".w").forEach((w) => (w.style.opacity = 1));
+if (reduced) {
+  $$(".w").forEach((w) => (w.style.opacity = 1));
+  fillLines.forEach((l) => { l.style.setProperty("--fill", "100%"); l.querySelector("em")?.style.setProperty("--fill-em", "100%"); });
+}
 
 /* ---------- Dukhon switch ---------- */
 let dukhonVariant = "fumee";
@@ -242,6 +351,15 @@ $$("[data-dukhon]").forEach((btn, i) =>
     $(".switch").dataset.pos = i;
     $$("[data-dukhon]").forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-selected", b === btn); });
     $$("[data-dukhon-img]").forEach((img) => img.classList.toggle("is-active", img.dataset.dukhonImg === dukhonVariant));
+    const name = $("#dukhonName");
+    name.textContent = "";
+    [...PRODUCTS.dukhon.variants[dukhonVariant].label].forEach((ch, k) => {
+      const sp = document.createElement("span");
+      sp.className = "nc";
+      sp.style.setProperty("--i", k);
+      sp.textContent = ch;
+      name.append(sp);
+    });
     const notes = $("#dukhonNotes");
     notes.style.opacity = 0;
     setTimeout(() => { notes.textContent = PRODUCTS.dukhon.variants[dukhonVariant].notes; notes.style.opacity = 1; }, 250);

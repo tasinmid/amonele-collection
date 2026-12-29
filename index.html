@@ -42,24 +42,37 @@
   <main id="top">
 
     <!-- Hero -->
-    <section class="hero">
-      <div class="hero__text">
-        <p class="eyebrow hero__eyebrow" data-reveal="up">Maison of home fragrance</p>
-        <h1 class="hero__title">
-          <span class="line"><span>Scent,</span></span>
-          <span class="line"><span><em>as a ritual</em></span></span>
-          <span class="line"><span>of the home.</span></span>
-        </h1>
-        <p class="hero__lede" data-reveal="up" style="--d:.9s">Hand-finished dukhon, oud incense and objects of porcelain and brass — made to be lit, placed and lived with.</p>
-        <a href="#collections" data-scroll class="btn btn--gold" data-reveal="up" style="--d:1.05s">Explore the collection</a>
-      </div>
-      <div class="hero__media">
-        <div class="img-reveal hero__img" data-reveal="clip">
-          <img src="img/dukhon-fumee.jpg" alt="Amonèlè Fumée dukhon jar beside its embossed gift box" data-parallax="-0.08" />
+    <!-- Pinned scroll sequence: wordmark + framed photo → photo grows full screen → product story -->
+    <section class="hero" id="hero">
+      <div class="hero__pin">
+        <p class="eyebrow hero__eyebrow">Maison of home fragrance</p>
+        <div class="hero__word hero__word--back" aria-hidden="true" data-hero-letters>AMONÈLÈ</div>
+        <div class="hero__product">
+          <img src="img/dukhon-fumee.jpg" alt="Amonèlè Fumée dukhon jar beside its embossed gift box" />
+          <div class="hero__scrim"></div>
         </div>
-        <div class="hero__tag" data-reveal="fade" style="--d:1.2s">
-          <span>Fumée</span><span>Dukhon — AED 210</span>
+        <div class="hero__word hero__word--front" aria-hidden="true" data-hero-letters>AMONÈLÈ</div>
+
+        <div class="hero__intro">
+          <h1 class="hero__title" data-split>Scent, <em>as a ritual</em> of the home.</h1>
+          <div class="hero__aside">
+            <p class="hero__lede">Hand-finished dukhon, oud incense and objects of porcelain and brass. Made to be lit, placed and lived with.</p>
+            <a href="#collections" data-scroll class="btn btn--gold">Explore the collection</a>
+          </div>
         </div>
+
+        <div class="hero__story">
+          <p class="eyebrow">Dukhon · The signature blend</p>
+          <p class="hero__name" data-split>Fumée</p>
+          <p class="hero__notes" data-split>Smoked oud, charred vanilla, cedar ash.</p>
+          <div class="hero__cta">
+            <span class="price">AED 210</span>
+            <button class="btn btn--gold" data-add="dukhon" data-variant="fumee">Add to bag</button>
+            <a href="#collections" data-scroll class="hero__link">Explore all</a>
+          </div>
+        </div>
+
+        <div class="hero__progress" aria-hidden="true"><span></span></div>
       </div>
     </section>
 
@@ -75,7 +88,7 @@
     <section class="collections" id="collections">
       <div class="section-head">
         <p class="eyebrow" data-reveal="up">Shop by ritual</p>
-        <h2 class="h2" data-reveal="up">The Collection</h2>
+        <h2 class="h2" data-reveal="split">The Collection</h2>
       </div>
       <div class="collections__grid">
         <a href="#dukhon" data-scroll class="cat" data-reveal="up" style="--d:0s">
@@ -105,7 +118,8 @@
     <section class="dukhon dark" id="dukhon">
       <div class="dukhon__sticky">
         <p class="eyebrow" data-reveal="up">01 — Burnables</p>
-        <h2 class="h2" data-reveal="up">Dukhon</h2>
+        <h2 class="h2" data-reveal="split">Dukhon</h2>
+        <p class="dukhon__name" id="dukhonName" aria-live="polite">Fumée</p>
         <p class="body" data-reveal="up">Resin-rich blends to warm over charcoal or an electric burner. Each jar is sealed under a brushed-gold lid and nested in an embossed keepsake box.</p>
 
         <div class="switch" data-reveal="up" role="tablist" aria-label="Dukhon blend">
@@ -135,7 +149,7 @@
       <div class="trays__pin">
         <div class="trays__head">
           <p class="eyebrow">04 — Porcelain</p>
-          <h2 class="h2">Catch-All Trays</h2>
+          <h2 class="h2" data-reveal="split">Catch-All Trays</h2>
           <p class="body">Fine porcelain, edged by hand in gold. For keys, rings, a burning stick — or nothing at all.</p>
           <div class="trays__progress"><span id="traysBar"></span></div>
         </div>
@@ -143,6 +157,13 @@
           <!-- filled by app.js -->
         </div>
       </div>
+    </section>
+
+    <!-- Manifesto: lines fill with gold as you scroll -->
+    <section class="manifesto dark" aria-label="Our craft">
+      <p class="manifesto__line" data-fill><span class="manifesto__num">I</span>Aged in <em>resin.</em></p>
+      <p class="manifesto__line manifesto__line--right" data-fill><span class="manifesto__num">II</span>Edged in <em>gold.</em></p>
+      <p class="manifesto__line manifesto__line--center" data-fill><span class="manifesto__num">III</span>Kept in <em>memory.</em></p>
     </section>
 
     <!-- Attachments -->
@@ -155,7 +176,7 @@
       </div>
       <div class="attach__info">
         <p class="eyebrow" data-reveal="up">05 — Objects</p>
-        <h2 class="h2" data-reveal="up">The Attachment</h2>
+        <h2 class="h2" data-reveal="split">The Attachment</h2>
         <p class="body" data-reveal="up">A sculpted clip in polished metal that carries your scent wherever it is fastened. Three finishes, one silhouette.</p>
         <div class="swatches" data-reveal="up" role="radiogroup" aria-label="Finish">
           <button class="swatch is-active" data-attach="gold" style="--c:linear-gradient(135deg,#f3dc9a,#b8913d)" aria-label="Gold"><span>Gold</span></button>
@@ -177,7 +198,7 @@
         </div>
         <div class="duo__text">
           <p class="eyebrow" data-reveal="up">02 — Burnables</p>
-          <h2 class="h3" data-reveal="up">Oud Incense Sticks</h2>
+          <h2 class="h3" data-reveal="split">Oud Incense Sticks</h2>
           <p class="body" data-reveal="up">Hand-rolled oud sticks, stored in a textured hexagonal tube with a brass collar. A slow, clean burn.</p>
           <div class="price-row" data-reveal="up">
             <span class="price">AED 110</span>
@@ -191,7 +212,7 @@
         </div>
         <div class="duo__text">
           <p class="eyebrow" data-reveal="up">03 — Sprays</p>
-          <h2 class="h3" data-reveal="up">Home Fragrance Mist</h2>
+          <h2 class="h3" data-reveal="split">Home Fragrance Mist</h2>
           <p class="body" data-reveal="up">Mist linen, curtains and air. Amber glass, presented in a linen-lined box.</p>
           <div class="chips" data-reveal="up" role="radiogroup" aria-label="Scent">
             <button class="chip is-active" data-mist="mist-1">Mist I</button>
@@ -209,7 +230,7 @@
     <section class="ritual" id="ritual">
       <div class="section-head">
         <p class="eyebrow" data-reveal="up">How to use</p>
-        <h2 class="h2" data-reveal="up">A Small Ritual</h2>
+        <h2 class="h2" data-reveal="split">A Small Ritual</h2>
       </div>
       <ol class="ritual__steps">
         <li data-reveal="up" style="--d:0s"><span class="ritual__num">I</span><h3>Light</h3><p>Warm a piece of dukhon over charcoal, or light the tip of a stick and let it settle to an ember.</p></li>
@@ -225,7 +246,7 @@
     <div class="footer__top">
       <div>
         <p class="eyebrow">Newsletter</p>
-        <h3 class="h3">New blends, first.</h3>
+        <h3 class="h3" data-reveal="split">New blends, first.</h3>
         <form class="news" id="newsForm">
           <input type="email" placeholder="Email address" aria-label="Email address" required />
           <button type="submit" aria-label="Subscribe">→</button>
