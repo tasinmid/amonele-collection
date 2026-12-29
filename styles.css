@@ -28,6 +28,15 @@
 :root[data-tone="cocoa"]  { --espresso: #48322c; --cocoa: #573e36; --on-dark: #d8cabb; --on-dark-dim: #b3a191; }
 :root[data-tone="mocha"]  { --espresso: #5c4238; --cocoa: #6b4f44; --on-dark: #e2d6c8; --on-dark-dim: #c2b1a1; }
 
+/* Beige: brown sections become beige, so text and gold on them flip darker */
+:root[data-tone="beige"] { --espresso: #d6c3a8; --cocoa: #cbb699; --on-dark: #5e4a3f; --on-dark-dim: #7d6a5f; }
+:root[data-tone="beige"] .dark,
+:root[data-tone="beige"] .hero,
+:root[data-tone="beige"] .header,
+:root[data-tone="beige"] .loader,
+:root[data-tone="beige"] .toast { --cream: #2b1a16; --gold: #7d5c32; --gold-hi: #6a4d2a; }
+:root[data-tone="beige"] .drawer .btn--gold { --espresso: #2b1a16; --gold: #cdb487; }
+
 .shade-picker {
   position: fixed; z-index: 70;
   left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));

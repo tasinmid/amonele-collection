@@ -7,12 +7,13 @@
 document.body.classList.add("is-loading");
 
 /* ---------- Brown shade options (for client review) ----------
-   ?shade=original|ebony|cocoa|mocha  — sets the shade and shows a picker */
+   ?shade=original|ebony|cocoa|mocha|beige  — sets the shade and shows a picker */
 const SHADES = [
   { id: "ebony",    label: "Ebony",    hex: "#1d1411" },
   { id: "original", label: "Original", hex: "#2b1a16" },
   { id: "cocoa",    label: "Cocoa",    hex: "#48322c" },
   { id: "mocha",    label: "Mocha",    hex: "#5c4238" },
+  { id: "beige",    label: "Beige",    hex: "#d6c3a8" },
 ];
 (() => {
   const params = new URLSearchParams(location.search);
