@@ -5,6 +5,44 @@
    ========================================================= */
 
 document.body.classList.add("is-loading");
+
+/* ---------- Brown shade options (for client review) ----------
+   ?shade=original|ebony|cocoa|mocha  — sets the shade and shows a picker */
+const SHADES = [
+  { id: "ebony",    label: "Ebony",    hex: "#1d1411" },
+  { id: "original", label: "Original", hex: "#2b1a16" },
+  { id: "cocoa",    label: "Cocoa",    hex: "#48322c" },
+  { id: "mocha",    label: "Mocha",    hex: "#5c4238" },
+];
+(() => {
+  const params = new URLSearchParams(location.search);
+  if (!params.has("shade")) return;
+  const setShade = (id) => {
+    if (id === "original") delete document.documentElement.dataset.tone;
+    else document.documentElement.dataset.tone = id;
+    picker.querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", b.dataset.shade === id));
+    label.textContent = SHADES.find((x) => x.id === id).label;
+    const u = new URL(location.href); u.searchParams.set("shade", id); history.replaceState(null, "", u);
+  };
+  const picker = document.createElement("div");
+  picker.className = "shade-picker";
+  picker.setAttribute("role", "group");
+  picker.setAttribute("aria-label", "Brown shade");
+  const label = document.createElement("span");
+  picker.append(label);
+  SHADES.forEach((sh) => {
+    const b = document.createElement("button");
+    b.dataset.shade = sh.id;
+    b.style.setProperty("--sw", sh.hex);
+    b.setAttribute("aria-label", sh.label);
+    b.title = sh.label;
+    b.addEventListener("click", () => setShade(sh.id));
+    picker.append(b);
+  });
+  document.body.append(picker);
+  const start = SHADES.some((x) => x.id === params.get("shade")) ? params.get("shade") : "original";
+  setShade(start);
+})();
 const CURRENCY = "AED";
 
 const PRODUCTS = {
