@@ -254,14 +254,16 @@ function updateHero(vh) {
 
   // Back wordmark: letters fly apart, alternating up and down
   const c = (heroBack.length - 1) / 2;
+  const tall = window.innerHeight > window.innerWidth;   // phones: scatter along the tall screen
+  const sx = tall ? 13 : 24, sy = tall ? 36 : 16, rot = tall ? 14 : 7;
   heroBack.forEach((l, i) => {
     const d = i - c;
-    const dy = (i % 2 ? 1 : -1) * e * 16;
-    l.style.transform = "translate3d(" + (d * e * 24) + "vw," + dy + "vh,0) rotate(" + (d * e * 7) + "deg)";
+    const dy = (i % 2 ? 1 : -1) * e * sy * (0.75 + Math.abs(d) * 0.12);
+    l.style.transform = "translate3d(" + (d * e * sx) + "vw," + dy + "vh,0) rotate(" + (d * e * rot) + "deg)";
     l.style.opacity = (1 - e * 1.15).toFixed(3);
   });
   // Front outline: rushes toward the viewer
-  heroFront.style.transform = "translateY(-50%) scale(" + (1 + e * 1.8) + ")";
+  heroFront.style.transform = "translateY(-50%) scale(" + (1 + e * (tall ? 2.6 : 1.8)) + ")";
   heroFront.style.opacity = (1 - e * 1.4).toFixed(3);
 
   // Product story appears once the photo is full screen
