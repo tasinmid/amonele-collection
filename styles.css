@@ -807,6 +807,48 @@ body.cart-open .drawer { transform: none; }
   .hero { height: 200svh; }
 }
 
+/* ============ Phone layout: one continuous beige, centred composition ============ */
+@media (max-width: 860px) {
+  /* Beige: light sections take the same beige as the rest, so there are no hard seams */
+  :root[data-tone="beige"] {
+    --cream: #d6c3a8; --sand: #cbb699; --stone: #b8a385; --muted: #5c4a40; --gold-deep: #7a5a2e;
+  }
+  :root[data-tone="beige"] .attach { background: transparent; }
+  :root[data-tone="beige"] .attach__stage {
+    background: radial-gradient(circle at 50% 50%, #e8dccb 0%, rgba(232, 220, 203, 0) 66%);
+  }
+  :root[data-tone="beige"] .cat__img { background: #cbb699; }
+  :root[data-tone="beige"] .tray__meta { border-top-color: #b8a385; }
+
+  /* Centre everything */
+  .hero__intro { align-items: center; text-align: center; }
+  .hero__title { margin-inline: auto; }
+  .hero__aside { align-items: center; margin-inline: auto; }
+  .hero__story { text-align: center; margin-inline: auto; }
+  .hero__cta { justify-content: center; }
+
+  .dukhon__sticky, .attach__info, .duo__text, .trays__head, .ritual .section-head { text-align: center; }
+  .trays__head { display: flex; flex-direction: column; align-items: center; }
+  .body, .ritual__steps p { margin-inline: auto; }
+  .price-row, .swatches, .chips { justify-content: center; }
+  .switch { display: grid; width: fit-content; margin-inline: auto; }
+  .dukhon__detail { display: flex; flex-direction: column; align-items: center; }
+
+  .tray__meta { flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+
+  .manifesto { align-items: center; }
+  .manifesto__line, .manifesto__line--right, .manifesto__line--center { align-self: center; }
+
+  .ritual__steps li { text-align: center; }
+  .ritual__steps li::before { transform-origin: center; }
+  .ritual__steps p { max-width: 300px; }
+
+  .footer__top { flex-direction: column; align-items: center; text-align: center; }
+  .footer__top .news { margin-inline: auto; }
+  .footer__links { justify-items: center; }
+  .footer__base { justify-content: center; text-align: center; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; transition-delay: 0s !important; }
   [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
