@@ -807,19 +807,8 @@ body.cart-open .drawer { transform: none; }
   .hero { height: 200svh; }
 }
 
-/* ============ Phone layout: one continuous beige, centred composition ============ */
+/* ============ Phone layout: centred composition ============ */
 @media (max-width: 860px) {
-  /* Beige: light sections take the same beige as the rest, so there are no hard seams */
-  :root[data-tone="beige"] {
-    --cream: #d6c3a8; --sand: #cbb699; --stone: #b8a385; --muted: #5c4a40; --gold-deep: #7a5a2e;
-  }
-  :root[data-tone="beige"] .attach { background: transparent; }
-  :root[data-tone="beige"] .attach__stage {
-    background: radial-gradient(circle at 50% 50%, #e8dccb 0%, rgba(232, 220, 203, 0) 66%);
-  }
-  :root[data-tone="beige"] .cat__img { background: #cbb699; }
-  :root[data-tone="beige"] .tray__meta { border-top-color: #b8a385; }
-
   /* Centre everything */
   .hero__intro { align-items: center; text-align: center; }
   .hero__title { margin-inline: auto; }
@@ -847,6 +836,57 @@ body.cart-open .drawer { transform: none; }
   .footer__top .news { margin-inline: auto; }
   .footer__links { justify-items: center; }
   .footer__base { justify-content: center; text-align: center; }
+}
+
+/* ============ Section blending: gradient seams + glass ============ */
+:root { --paper: #f4eee5; --fade: clamp(96px, 13vw, 210px); }
+.dukhon  { --top: var(--paper); --bot: var(--paper); }
+.manifesto { --top: var(--paper); --bot: var(--sand); }
+.duo     { --top: var(--sand);  --bot: var(--paper); }
+.footer  { --top: var(--paper); --bot: var(--espresso); }
+.dukhon, .manifesto, .duo, .footer {
+  position: relative; isolation: isolate;
+  background: linear-gradient(to bottom,
+    var(--top) 0,
+    color-mix(in srgb, var(--top) 72%, var(--espresso)) calc(var(--fade) * .28),
+    color-mix(in srgb, var(--top) 36%, var(--espresso)) calc(var(--fade) * .58),
+    var(--espresso) var(--fade),
+    var(--espresso) calc(100% - var(--fade)),
+    color-mix(in srgb, var(--bot) 36%, var(--espresso)) calc(100% - var(--fade) * .58),
+    color-mix(in srgb, var(--bot) 72%, var(--espresso)) calc(100% - var(--fade) * .28),
+    var(--bot) 100%);
+}
+/* soft frosted sheen where two colours meet */
+.dukhon::before, .manifesto::before, .duo::before, .footer::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: 0; right: 0; top: calc(var(--fade) * .15); height: calc(var(--fade) * 1.3);
+  background:
+    radial-gradient(55% 60% at 30% 40%, rgba(255, 250, 240, .32), transparent 70%),
+    radial-gradient(45% 55% at 75% 55%, rgba(236, 214, 170, .30), transparent 72%);
+  filter: blur(18px);
+}
+.dukhon::after, .manifesto::after, .duo::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: 0; right: 0; bottom: calc(var(--fade) * .15); height: calc(var(--fade) * 1.3);
+  background:
+    radial-gradient(50% 60% at 70% 60%, rgba(255, 250, 240, .28), transparent 70%),
+    radial-gradient(45% 55% at 25% 45%, rgba(236, 214, 170, .26), transparent 72%);
+  filter: blur(18px);
+}
+/* Hero hands over to the light page with a fade instead of a hard edge */
+.hero { position: relative; }
+.hero::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; z-index: 1; pointer-events: none;
+  height: var(--fade);
+  background: linear-gradient(to bottom, var(--espresso), color-mix(in srgb, var(--espresso) 45%, var(--paper)) 45%, transparent);
+}
+/* Attachment band (sand) melts into the paper above it */
+.attach { background: linear-gradient(to bottom, var(--paper) 0, var(--sand) var(--fade), var(--sand) 100%); }
+/* Glass header */
+.header.is-solid {
+  background: color-mix(in srgb, var(--espresso) 68%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--gold) 18%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
