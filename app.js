@@ -7,7 +7,7 @@
 document.body.classList.add("is-loading");
 
 /* ---------- Brown shade options (for client review) ----------
-   ?shade=original|ebony|cocoa|mocha|beige  — sets the shade and shows a picker */
+   Default is beige (set on <html>). ?shade=original|ebony|cocoa|mocha|beige shows a picker */
 const SHADES = [
   { id: "ebony",    label: "Ebony",    hex: "#1d1411" },
   { id: "original", label: "Original", hex: "#2b1a16" },
@@ -41,7 +41,7 @@ const SHADES = [
     picker.append(b);
   });
   document.body.append(picker);
-  const start = SHADES.some((x) => x.id === params.get("shade")) ? params.get("shade") : "original";
+  const start = SHADES.some((x) => x.id === params.get("shade")) ? params.get("shade") : "beige";
   setShade(start);
 })();
 const CURRENCY = "AED";
