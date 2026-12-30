@@ -375,7 +375,6 @@ body.is-ready .hero__word--front .hl > span { animation-delay: calc(var(--i) * 7
   .hero__word--front { top: 46%; }
 }
 @media (max-width: 600px) {
-  .hero { height: 300svh; }
   .hero__intro { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); gap: 16px; }
   .hero__title { font-size: clamp(40px, 11.5vw, 54px); }
   .hero__lede { display: none; }
@@ -773,6 +772,39 @@ body.cart-open .drawer { transform: none; }
   .trays__track { overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--gutter) 10px; transform: none !important; scrollbar-width: none; }
   .trays__track::-webkit-scrollbar { display: none; }
   .tray { flex-basis: 82%; scroll-snap-align: center; }
+}
+
+/* ============ Phone motion: shorter, quicker, one direction ============ */
+@media (max-width: 860px) {
+  .hero { height: 230svh; }
+  [data-reveal="up"] {
+    transform: translateY(22px);
+    transition: opacity .6s var(--ease), transform .7s var(--ease);
+    transition-delay: calc(var(--d, 0s) * .5);
+  }
+  [data-reveal="fade"] { transition-duration: .7s; }
+  [data-reveal="clip"] { transition-duration: .85s; transition-delay: calc(var(--d, 0s) * .5); }
+  [data-reveal="clip"] img { scale: 1.1; transition-duration: 1s; }
+  [data-split] .wd > span, [data-reveal="split"] .wd > span {
+    transition-duration: .75s;
+    transition-delay: calc(var(--d, 0s) * .5 + var(--i) * 35ms);
+  }
+  .statement__text .w { transition-duration: .15s; }
+
+  /* Incense + Mist: each piece rises straight up, image first, then its text */
+  .duo { gap: 72px; }
+  .duo__item--offset { margin-top: 0; }
+  .duo [data-reveal="clip"] {
+    clip-path: none; opacity: 0; transform: translateY(32px);
+    transition: opacity .7s var(--ease), transform .8s var(--ease);
+  }
+  .duo [data-reveal="clip"].in { opacity: 1; transform: none; }
+  .duo [data-reveal="clip"] img { scale: 1.06; transition: scale 1s var(--ease); }
+  .duo [data-reveal="clip"].in img { scale: 1; }
+  .duo__img img { height: 100%; }
+}
+@media (max-width: 600px) {
+  .hero { height: 200svh; }
 }
 
 @media (prefers-reduced-motion: reduce) {

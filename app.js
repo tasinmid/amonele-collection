@@ -88,6 +88,9 @@ const fmt = (n) => `${CURRENCY} ${n.toLocaleString("en-US")}`;
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Phones and small tablets: shorter scroll distances, earlier and quicker motion
+const smallMQ = window.matchMedia("(max-width: 860px)");
+const isSmall = () => smallMQ.matches;
 
 /* ---------- Smooth scroll (Lenis, optional) ---------- */
 let lenis = null;
@@ -182,7 +185,7 @@ const io = new IntersectionObserver(
     (proxyMap.get(en.target) || [en.target]).forEach((el) => el.classList.add("in"));
     io.unobserve(en.target);
   }),
-  { rootMargin: "0px 0px -12% 0px", threshold: 0.08 }
+  isSmall() ? { rootMargin: "0px 0px -2% 0px", threshold: 0.01 } : { rootMargin: "0px 0px -12% 0px", threshold: 0.08 }
 );
 // Hero items wait for the loader, everything else reveals on scroll
 function armReveals() {
@@ -247,7 +250,8 @@ function updateHero(vh) {
   const r = hero.getBoundingClientRect();
   if (r.bottom < 0) return;
   const p = clamp01(-r.top / (r.height - vh));
-  const e = easeInOut(clamp01(p / 0.6));          // photo opens over the first 60%
+  const small = isSmall();
+  const e = easeInOut(clamp01(p / (small ? 0.5 : 0.6)));   // photo opens over the first half (60% on laptop)
   heroPin.style.setProperty("--e", e.toFixed(4));
   heroPin.style.setProperty("--p", p.toFixed(4));
   heroPin.classList.toggle("is-open", e > 0.25);
@@ -267,7 +271,7 @@ function updateHero(vh) {
   heroFront.style.opacity = (1 - e * 1.4).toFixed(3);
 
   // Product story appears once the photo is full screen
-  const on = p > 0.64;
+  const on = p > (small ? 0.54 : 0.64);
   if (on !== storyOn) {
     storyOn = on;
     heroPin.classList.toggle("is-story", on);
@@ -281,7 +285,7 @@ function updateManifesto(vh) {
   fillLines.forEach((line, idx) => {
     const r = line.getBoundingClientRect();
     if (r.bottom < -vh * 0.2 || r.top > vh * 1.2) return;
-    const p = clamp01((vh * 0.92 - r.top) / (vh * 0.55));
+    const p = isSmall() ? clamp01((vh * 0.98 - r.top) / (vh * 0.36)) : clamp01((vh * 0.92 - r.top) / (vh * 0.55));
     line.style.setProperty("--fill", (p * 100).toFixed(2) + "%");
     const em = line.querySelector("em");
     if (em) {
@@ -312,6 +316,7 @@ function onScroll() {
 
   // parallax
   parallaxEls.forEach((el) => {
+    if (isSmall()) { el.style.transform = ""; return; }   // one motion at a time on phones
     const r = el.parentElement.getBoundingClientRect();
     if (r.bottom < 0 || r.top > vh) return;
     const speed = parseFloat(el.dataset.parallax);
@@ -322,7 +327,9 @@ function onScroll() {
   // statement words
   if (words.length) {
     const r = scrub.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
+    const p = isSmall()
+      ? Math.min(1, Math.max(0, (vh * 0.95 - r.top) / (r.height * 0.8 + vh * 0.05)))
+      : Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
     const lit = Math.floor(p * words.length);
     words.forEach((w, i) => (w.style.opacity = i < lit ? 1 : 0.14));
   }
