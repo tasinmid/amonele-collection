@@ -898,19 +898,10 @@ body.cart-open .drawer { transform: none; }
   [data-split] .wd > span, [data-reveal="split"] .wd > span { transform: none !important; }
 }
 
-/* ============ Phone: one continuous beige (laptop keeps the gradient seams) ============ */
+/* ============ Phone: plain sections, no gradient seams (laptop keeps them) ============ */
 @media (max-width: 860px) {
-  :root[data-tone="beige"] {
-    --paper: #d6c3a8; --cream: #d6c3a8; --sand: #d6c3a8;
-    --stone: #b8a385; --muted: #5c4a40; --gold-deep: #7a5a2e;
-  }
-  :root[data-tone="beige"] .dukhon::before, :root[data-tone="beige"] .manifesto::before,
-  :root[data-tone="beige"] .duo::before, :root[data-tone="beige"] .footer::before,
-  :root[data-tone="beige"] .dukhon::after, :root[data-tone="beige"] .manifesto::after,
-  :root[data-tone="beige"] .duo::after, :root[data-tone="beige"] .hero::after { display: none; }
-  :root[data-tone="beige"] .attach__stage {
-    background: radial-gradient(circle at 50% 50%, #e8dccb 0%, rgba(232, 220, 203, 0) 66%);
-  }
-  :root[data-tone="beige"] .cat__img { background: #cbb699; }
-  :root[data-tone="beige"] .tray__meta { border-top-color: #b8a385; }
+  .dukhon, .manifesto, .duo, .footer { background: var(--espresso); }
+  .attach { background: var(--sand); }
+  .dukhon::before, .manifesto::before, .duo::before, .footer::before,
+  .dukhon::after, .manifesto::after, .duo::after, .hero::after { display: none; }
 }
